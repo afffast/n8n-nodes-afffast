@@ -1,0 +1,22 @@
+name: Feature request
+description: Ask for a new operation, event or option.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: The workflow that you want to make
+      description: Tell us the result that you want. We can then find the best way to get it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: The operation, event or option that you want in the node.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I looked for the operation in the HTTP Request node with the credential AffFast OAuth2 API.

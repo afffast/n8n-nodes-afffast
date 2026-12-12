@@ -1,0 +1,56 @@
+name: Bug report
+description: A node, the trigger or the credential does not work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Remove each secret before you send it: access tokens, webhook secrets (`whsec_...`) and personal data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Tell us what you did, what you expected and what occurred.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make the problem occur
+      placeholder: |
+        1. Add the AffFast Trigger with the event conversion.created.
+        2. Activate the workflow.
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: Copy the error of the node. Include the request ID of the AffFast API if the error has one.
+      render: text
+  - type: input
+    id: package-version
+    attributes:
+      label: Package version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: n8n-version
+    attributes:
+      label: n8n version
+      placeholder: 1.x
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: n8n hosting
+      options:
+        - n8n Cloud
+        - Self-hosted (Docker)
+        - Self-hosted (npm)
+        - Other
+    validations:
+      required: true

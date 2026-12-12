@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://docs.afffast.com/docs/automation/n8n
+    about: Install the nodes, connect your account and use the trigger.
+  - name: AffFast support
+    url: mailto:support@afffast.com
+    about: Questions about your AffFast account, plan or data.
+  - name: Report a security problem
+    url: https://github.com/afffast/n8n-nodes-afffast/security/advisories/new
+    about: Do not open a public issue for a security problem.

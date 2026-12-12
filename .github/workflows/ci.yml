@@ -1,0 +1,37 @@
+# Build, lint and test the package on each push and each pull request.
+#
+# This file is the CI workflow of the PUBLIC mirror repo afffast/n8n-nodes-afffast. In the private monorepo it lives in
+# integrations/n8n/.github/ and GitHub does not run it there. The runner is ubuntu-latest: a public repo has free
+# GitHub-hosted minutes, and the runners of the monorepo are not available to it.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build, lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      # --ignore-scripts: the install scripts of the lint plugin (only-allow pnpm) and of native packages are not needed.
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test

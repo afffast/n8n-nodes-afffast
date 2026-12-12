@@ -1,0 +1,63 @@
+{
+	"name": "n8n-nodes-afffast",
+	"version": "0.1.0",
+	"description": "n8n nodes for AffFast: a trigger for events and actions for links, conversions, programs and more.",
+	"license": "MIT",
+	"homepage": "https://afffast.com/integrations/n8n",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"n8n-nodes",
+		"afffast",
+		"affiliate",
+		"affiliate-marketing",
+		"affiliate-networks",
+		"webhooks"
+	],
+	"author": {
+		"name": "AffFast",
+		"email": "support@afffast.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/afffast/n8n-nodes-afffast.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"typecheck": "tsc -p tsconfig.typecheck.json",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"dev": "n8n-node dev",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/AffFastOAuth2Api.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/AffFast/AffFast.node.js",
+			"dist/nodes/AffFastTrigger/AffFastTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.5.5",
+		"@types/node": "^26.6.6",
+		"eslint": "9.32.0",
+		"n8n-workflow": "3.5.3",
+		"typescript": "5.9.2",
+		"vitest": "^5.1.0",
+		"yaml": "2.9.1"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"bugs": {
+		"url": "https://github.com/afffast/n8n-nodes-afffast/issues"
+	}
+}

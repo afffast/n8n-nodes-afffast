@@ -1,0 +1,76 @@
+# Publish n8n-nodes-afffast to npm.
+#
+# This file is the workflow of the PUBLIC mirror repo afffast/n8n-nodes-afffast. In the private monorepo it lives in
+# integrations/n8n/.github/ and GitHub does not run it there. The mirror job (.github/workflows/n8n-mirror.yml of the
+# monorepo) copies the package to the mirror, so this file becomes .github/workflows/publish.yml there.
+#
+# Why: n8n verifies a community node only when npm got it from a GitHub Actions run with a provenance statement
+# (rule from 2026-05-01, https://docs.n8n.io/connect/create-nodes/deploy-your-node/submit-community-nodes).
+#
+# Trigger: a tag v<version>. The mirror job pushes the tag when the version is new.
+# Auth: npm trusted publishing (OIDC). It needs no token. One-time setup on npmjs.com, package settings, Trusted
+# Publishers: GitHub Actions, owner afffast, repository n8n-nodes-afffast, workflow file publish.yml.
+# Fallback: with no trusted publisher, make a granular access token (publish, this package only), store it as the
+# secret NPM_TOKEN of the mirror repo and add `NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}` to the env of the publish step.
+#
+# The runner is ubuntu-latest on purpose. The Blacksmith and Checklane runners (docs/ops/runners.md) belong to the
+# organization runner group of the private monorepo. The public mirror repo has no access to them. A public repo has
+# free GitHub-hosted minutes.
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Needed for the OIDC token: trusted publishing and the provenance statement.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # npm 11.5 or later is needed for trusted publishing. Node 24 has it.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          # Never use a cache in a release build.
+          package-manager-cache: false
+
+      - name: Check that the tag is the version of package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "The tag ${GITHUB_REF_NAME} is not v${version}." >&2
+            exit 1
+          fi
+
+      # --ignore-scripts: the install scripts of the lint plugin (only-allow pnpm) and of native packages are not needed.
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test
+
+      # A package with the placeholder client ID cannot sign in, and npm never takes a version back.
+      - name: Check the OAuth client ID
+        run: |
+          client_id="$(node -p "require('./dist/credentials/AffFastOAuth2Api.credentials.js').AFFFAST_N8N_CLIENT_ID")"
+          if [ -z "$client_id" ] || [ "$client_id" = "AFFFAST_N8N_CLIENT_ID" ]; then
+            echo "The OAuth client ID is the placeholder. The monorepo must set it before a publish." >&2
+            exit 1
+          fi
+
+      # --provenance is on by default with trusted publishing. The flag stays, so a publish without provenance fails.
+      - name: Publish
+        # RELEASE_MODE: the script prepublishOnly (n8n-node prerelease) blocks npm publish unless it is set.
+        env:
+          RELEASE_MODE: 'true'
+        run: npm publish --provenance --access public
